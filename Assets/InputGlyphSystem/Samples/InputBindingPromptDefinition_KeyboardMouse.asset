@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f30e0d7c31f243d1a95571519c61759d, type: 3}
+  m_Name: InputBindingPromptDefinition_KeyboardMouse
+  m_EditorClassIdentifier: 
+  inputActionAsset: {fileID: -944628639613478452, guid: efaeb21f47b134f4c8e20cd585b870b5, type: 3}
+  controlScheme: KeyboardMouse
+  prompts:
+  - displayName: Move
+    bindingPath: WASD
+    promptSprite: {fileID: 21300000, guid: 3c75d97f831e39848a00192f0e3153fb, type: 3}
+  - displayName: W
+    bindingPath: <Keyboard>/w
+    promptSprite: {fileID: 21300000, guid: f5fda41a4f44a5247812cee59dd10199, type: 3}
+  - displayName: S
+    bindingPath: <Keyboard>/s
+    promptSprite: {fileID: 21300000, guid: b12e796e2195c384bb9065b71e91630a, type: 3}
+  - displayName: A
+    bindingPath: <Keyboard>/a
+    promptSprite: {fileID: 21300000, guid: 4e2d16927d0909c40ad2c61ea9be78be, type: 3}
+  - displayName: D
+    bindingPath: <Keyboard>/d
+    promptSprite: {fileID: 21300000, guid: ea73d9d753f57f546935f089de7a9b60, type: 3}
+  - displayName: Space
+    bindingPath: <Keyboard>/space
+    promptSprite: {fileID: 21300000, guid: 3e8e47e5b126e84499df972e2ad0c1cf, type: 3}
+  - displayName: F
+    bindingPath: <Keyboard>/f
+    promptSprite: {fileID: 21300000, guid: 4044bf86af5cf9c48b978bb61958f009, type: 3}
+  - displayName: Position
+    bindingPath: <Mouse>/position
+    promptSprite: {fileID: 21300000, guid: e1e14cb6891a3674fa9e055f476bf661, type: 3}
+  - displayName: LMB
+    bindingPath: <Mouse>/leftButton
+    promptSprite: {fileID: 21300000, guid: 41718625ccf8a284f947d3d113195dd4, type: 3}
+  - displayName: RMB
+    bindingPath: <Mouse>/rightButton
+    promptSprite: {fileID: 21300000, guid: e447b40011eda3c459c127500295883a, type: 3}
+  - displayName: Escape
+    bindingPath: <Keyboard>/escape
+    promptSprite: {fileID: 21300000, guid: 44efc785fa7fcee4cb522b35e5eeaa56, type: 3}
+  - displayName: Navigate
+    bindingPath: Keyboard Nav
+    promptSprite: {fileID: 21300000, guid: 3c75d97f831e39848a00192f0e3153fb, type: 3}
+  - displayName: Up Arrow
+    bindingPath: <Keyboard>/upArrow
+    promptSprite: {fileID: 21300000, guid: f70749ed3c6246647ae0e26733ddf919, type: 3}
+  - displayName: Down Arrow
+    bindingPath: <Keyboard>/downArrow
+    promptSprite: {fileID: 21300000, guid: f14a0c30d67cdcf409c8569c1ad047c7, type: 3}
+  - displayName: Left Arrow
+    bindingPath: <Keyboard>/leftArrow
+    promptSprite: {fileID: 21300000, guid: f0f3b552ec694174a9358d821a4946f0, type: 3}
+  - displayName: Right Arrow
+    bindingPath: <Keyboard>/rightArrow
+    promptSprite: {fileID: 21300000, guid: a5ba451cb27c3c148805dd12caf31938, type: 3}
+  - displayName: Scroll
+    bindingPath: <Mouse>/scroll
+    promptSprite: {fileID: 21300000, guid: c319b2cd26326444ba16798c0743848e, type: 3}
+  - displayName: MMB
+    bindingPath: <Mouse>/middleButton
+    promptSprite: {fileID: 21300000, guid: c319b2cd26326444ba16798c0743848e, type: 3}

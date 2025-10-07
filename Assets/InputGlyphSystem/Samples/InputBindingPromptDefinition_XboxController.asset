@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f30e0d7c31f243d1a95571519c61759d, type: 3}
+  m_Name: InputBindingPromptDefinition_XboxController
+  m_EditorClassIdentifier: 
+  inputActionAsset: {fileID: -944628639613478452, guid: efaeb21f47b134f4c8e20cd585b870b5, type: 3}
+  controlScheme: XboxController
+  prompts:
+  - displayName: LS
+    bindingPath: <XInputController>/leftStick
+    promptSprite: {fileID: 0}
+  - displayName: A
+    bindingPath: <XInputController>/buttonSouth
+    promptSprite: {fileID: 0}
+  - displayName: Y
+    bindingPath: <XInputController>/buttonNorth
+    promptSprite: {fileID: 0}
+  - displayName: RS
+    bindingPath: <XInputController>/rightStick
+    promptSprite: {fileID: 0}
+  - displayName: RT
+    bindingPath: <XInputController>/rightTrigger
+    promptSprite: {fileID: 0}
+  - displayName: LT
+    bindingPath: <XInputController>/leftTrigger
+    promptSprite: {fileID: 0}
+  - displayName: View
+    bindingPath: <XInputController>/select
+    promptSprite: {fileID: 0}
+  - displayName: D-Pad
+    bindingPath: <XInputController>/dpad
+    promptSprite: {fileID: 0}
+  - displayName: B
+    bindingPath: <XInputController>/buttonEast
+    promptSprite: {fileID: 0}
