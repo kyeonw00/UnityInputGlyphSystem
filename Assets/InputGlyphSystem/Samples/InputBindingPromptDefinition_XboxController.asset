@@ -17,28 +17,28 @@ MonoBehaviour:
   prompts:
   - displayName: LS
     bindingPath: <XInputController>/leftStick
-    promptSprite: {fileID: 0}
+    promptSprite: {fileID: 13925632, guid: 092e575704a37264e803d00b90cbbc67, type: 3}
   - displayName: A
     bindingPath: <XInputController>/buttonSouth
-    promptSprite: {fileID: 0}
+    promptSprite: {fileID: -1808195743, guid: 092e575704a37264e803d00b90cbbc67, type: 3}
   - displayName: Y
     bindingPath: <XInputController>/buttonNorth
-    promptSprite: {fileID: 0}
+    promptSprite: {fileID: 2057793610, guid: 092e575704a37264e803d00b90cbbc67, type: 3}
   - displayName: RS
     bindingPath: <XInputController>/rightStick
-    promptSprite: {fileID: 0}
+    promptSprite: {fileID: 289706355, guid: 092e575704a37264e803d00b90cbbc67, type: 3}
   - displayName: RT
     bindingPath: <XInputController>/rightTrigger
-    promptSprite: {fileID: 0}
+    promptSprite: {fileID: -837277376, guid: 092e575704a37264e803d00b90cbbc67, type: 3}
   - displayName: LT
     bindingPath: <XInputController>/leftTrigger
-    promptSprite: {fileID: 0}
+    promptSprite: {fileID: -760276611, guid: 092e575704a37264e803d00b90cbbc67, type: 3}
   - displayName: View
     bindingPath: <XInputController>/select
-    promptSprite: {fileID: 0}
+    promptSprite: {fileID: 494237138, guid: 092e575704a37264e803d00b90cbbc67, type: 3}
   - displayName: D-Pad
     bindingPath: <XInputController>/dpad
-    promptSprite: {fileID: 0}
+    promptSprite: {fileID: 1537031065, guid: 092e575704a37264e803d00b90cbbc67, type: 3}
   - displayName: B
     bindingPath: <XInputController>/buttonEast
-    promptSprite: {fileID: 0}
+    promptSprite: {fileID: -1151759048, guid: 092e575704a37264e803d00b90cbbc67, type: 3}

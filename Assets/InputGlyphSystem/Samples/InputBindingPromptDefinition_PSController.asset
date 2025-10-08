@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f30e0d7c31f243d1a95571519c61759d, type: 3}
+  m_Name: InputBindingPromptDefinition_PSController
+  m_EditorClassIdentifier: 
+  inputActionAsset: {fileID: -944628639613478452, guid: efaeb21f47b134f4c8e20cd585b870b5, type: 3}
+  controlScheme: PSController
+  prompts:
+  - displayName: LS
+    bindingPath: <DualShockGamepad>/leftStick
+    promptSprite: {fileID: 1308547560, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - displayName: Cross
+    bindingPath: <DualShockGamepad>/buttonSouth
+    promptSprite: {fileID: -496167991, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - displayName: Triangle
+    bindingPath: <DualShockGamepad>/buttonNorth
+    promptSprite: {fileID: -532625047, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - displayName: RS
+    bindingPath: <DualShockGamepad>/rightStick
+    promptSprite: {fileID: 1272077104, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - displayName: R2
+    bindingPath: <DualShockGamepad>/rightTrigger
+    promptSprite: {fileID: -218058814, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - displayName: L2
+    bindingPath: <DualShockGamepad>/leftTrigger
+    promptSprite: {fileID: -1349959271, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - displayName: Share
+    bindingPath: <DualShockGamepad>/select
+    promptSprite: {fileID: -1044147305, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - displayName: D-Pad
+    bindingPath: <DualShockGamepad>/dpad
+    promptSprite: {fileID: 1761115018, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - displayName: Circle
+    bindingPath: <DualShockGamepad>/buttonEast
+    promptSprite: {fileID: -1447539652, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}

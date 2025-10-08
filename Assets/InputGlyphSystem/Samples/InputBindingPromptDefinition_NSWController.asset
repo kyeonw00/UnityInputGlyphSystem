@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f30e0d7c31f243d1a95571519c61759d, type: 3}
+  m_Name: InputBindingPromptDefinition_NSWController
+  m_EditorClassIdentifier: 
+  inputActionAsset: {fileID: -944628639613478452, guid: efaeb21f47b134f4c8e20cd585b870b5, type: 3}
+  controlScheme: NSWController
+  prompts:
+  - displayName: LS
+    bindingPath: <SwitchProControllerHID>/leftStick
+    promptSprite: {fileID: 1553189802, guid: 27c8009893e39244e82df3bf84b716a2, type: 3}
+  - displayName: B
+    bindingPath: <SwitchProControllerHID>/buttonSouth
+    promptSprite: {fileID: 1894542930, guid: 27c8009893e39244e82df3bf84b716a2, type: 3}
+  - displayName: X
+    bindingPath: <SwitchProControllerHID>/buttonNorth
+    promptSprite: {fileID: 934823569, guid: 27c8009893e39244e82df3bf84b716a2, type: 3}
+  - displayName: RS
+    bindingPath: <SwitchProControllerHID>/rightStick
+    promptSprite: {fileID: 2078921977, guid: 27c8009893e39244e82df3bf84b716a2, type: 3}
+  - displayName: ZR
+    bindingPath: <SwitchProControllerHID>/rightTrigger
+    promptSprite: {fileID: -1393062711, guid: 27c8009893e39244e82df3bf84b716a2, type: 3}
+  - displayName: ZL
+    bindingPath: <SwitchProControllerHID>/leftTrigger
+    promptSprite: {fileID: 283287432, guid: 27c8009893e39244e82df3bf84b716a2, type: 3}
+  - displayName: Minus
+    bindingPath: <SwitchProControllerHID>/select
+    promptSprite: {fileID: -1579815160, guid: 27c8009893e39244e82df3bf84b716a2, type: 3}
+  - displayName: D-Pad
+    bindingPath: <SwitchProControllerHID>/dpad
+    promptSprite: {fileID: -526782201, guid: 27c8009893e39244e82df3bf84b716a2, type: 3}
+  - displayName: A
+    bindingPath: <SwitchProControllerHID>/buttonEast
+    promptSprite: {fileID: -1309802915, guid: 27c8009893e39244e82df3bf84b716a2, type: 3}

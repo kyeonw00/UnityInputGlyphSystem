@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -68,6 +69,32 @@ namespace InputGlyphSystem
                 return binding.path;
 
             return binding.name;
+        }
+    }
+
+    public static class TextUtility
+    {
+        private const string InputGlyphTagPattern = @"<inputGlyph=""""([^""""]+)""""(?:\s+composited=""""(true|false)"""")?\s*>";
+        
+        public static bool TryParseInputAction(in string str, out string result, out bool composited)
+        {
+            result = string.Empty;
+            composited = false;
+
+            if (string.IsNullOrEmpty(str))
+                return false;
+
+            var regexMatch = Regex.Match(str, InputGlyphTagPattern, RegexOptions.IgnoreCase);
+
+            if (!regexMatch.Success)
+                return false;
+
+            result = regexMatch.Groups[1].Value;
+
+            if (regexMatch.Groups[2].Success)
+                composited = regexMatch.Groups[2].Value.Equals("true", System.StringComparison.OrdinalIgnoreCase);
+
+            return true;
         }
     }
     
@@ -198,6 +225,11 @@ namespace InputGlyphSystem
                 });
             
             return true;
+        }
+
+        public string TranslateInputGlyphTag(string str)
+        {
+            return str;
         }
     }
 }

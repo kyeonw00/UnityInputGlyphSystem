@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c88e76926c9a64b92874e628e03a83, type: 3}
+  m_Name: SpritePacker_PSController
+  m_EditorClassIdentifier: 
+  m_Texture: {fileID: 2800000, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  m_Padding: 2
+  m_MaxSize: 4096
+  m_PackingMethod: 0
+  m_DefaultPivot: 6
+  m_DefaultCustomPivot: {x: 0.5, y: 0.5}
+  m_Sprites:
+  - source: {fileID: 2800000, guid: afeb3b5332ca5114f9137d716470d9db, type: 3}
+    targetSprite: {fileID: 1308547560, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - source: {fileID: 2800000, guid: 595856d81ca7fd14da5b522a80a65f91, type: 3}
+    targetSprite: {fileID: -496167991, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - source: {fileID: 2800000, guid: a3bcfe5f4870e07449feca09d5985339, type: 3}
+    targetSprite: {fileID: -532625047, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - source: {fileID: 2800000, guid: 98e7f0d82de873d4782f5d013fb9370a, type: 3}
+    targetSprite: {fileID: 1272077104, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - source: {fileID: 2800000, guid: fffbadebdd8440444b3b8255da31e250, type: 3}
+    targetSprite: {fileID: -218058814, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - source: {fileID: 2800000, guid: f37c15f1b2a974d4f973191d97a85ef4, type: 3}
+    targetSprite: {fileID: -1349959271, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - source: {fileID: 2800000, guid: bd4aaf04169094447aeb523b4b04ee64, type: 3}
+    targetSprite: {fileID: -1044147305, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - source: {fileID: 2800000, guid: 28af3d30232634d4e9b57962117146f2, type: 3}
+    targetSprite: {fileID: 1761115018, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  - source: {fileID: 2800000, guid: dc41104af8bc2454da7363ac3834518c, type: 3}
+    targetSprite: {fileID: -1447539652, guid: 61964334c35daae4ea4e6b4f898a8461, type: 3}
+  m_PendingActions: []
