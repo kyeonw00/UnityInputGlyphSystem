@@ -12,6 +12,18 @@ namespace InputGlyphSystem
 
         private void OnEnable()
         {
+            InputGlyphSystemManager.OnDeviceChangedCallback += UpdateGlyphText;
+            
+            UpdateGlyphText();
+        }
+
+        private void OnDisable()
+        {
+            InputGlyphSystemManager.OnDeviceChangedCallback -= UpdateGlyphText;
+        }
+
+        private void UpdateGlyphText()
+        {
             textComponent.text = InputGlyphSystemManager.Get.TranslatePromptText(glyphText);
         }
     }

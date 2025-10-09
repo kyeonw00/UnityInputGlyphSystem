@@ -8,88 +8,31 @@ using UnityEngine.InputSystem;
 
 namespace InputGlyphSystem
 {
-    public static class InputGlyphSystem
-    {
-        // public static string GetCompositeParentName(this InputBinding binding, InputAction inputAction)
-        // {
-        //     if (!binding.isPartOfComposite)
-        //         return string.Empty;
-        //
-        //     var bindings = inputAction.bindings;
-        //     for (var i = 0; i < bindings.Count; i++)
-        //     {
-        //         if (bindings[i].id != binding.id)
-        //             continue;
-        //
-        //         for (var r = i - 1; r >= 0; r--)
-        //         {
-        //             if (bindings[r].isComposite)
-        //                 return bindings[r].name;
-        //
-        //             if (!bindings[r].isPartOfComposite)
-        //                 break;
-        //         }
-        //     }
-        //
-        //     return string.Empty;
-        // }
-
-        public static string GetControlGroups(this InputBinding binding, InputAction inputAction)
-        {
-            if (!binding.isComposite)
-                return binding.groups;
-
-            var index = -1;
-            for (var i = 0; i < inputAction.bindings.Count; i++)
-            {
-                if (inputAction.bindings[i].id != binding.id)
-                    continue;
-
-                index = i;
-                break;
-            }
-
-            if (index == -1)
-                return string.Empty;
-
-            for (var i = index + 1; i < inputAction.bindings.Count; i++)
-            {
-                if (inputAction.bindings[i].isPartOfComposite)
-                    return inputAction.bindings[i].groups;
-
-                if (!inputAction.bindings[i].isComposite && !inputAction.bindings[i].isPartOfComposite)
-                    break;
-            }
-
-            return string.Empty;
-        }
-
-        public static string GetBindingControlPath(this InputBinding binding)
-        {
-            if (!binding.isComposite)
-                return binding.path;
-
-            return binding.name;
-        }
-    }
-    
+    /// <summary>
+    /// Manager class of InputGlyphSystem
+    /// </summary>
+    /// <remarks>The instance of this class must be initialized before any other initialization processes.</remarks>
     [RequireComponent(typeof(PlayerInput))]
     public class InputGlyphSystemManager : MonoBehaviour
     {
+        private const string InputGlyphTagSearchPattern = @"<inputGlyph=""([^""]+)""(?:\s+actionMap=""([^""]+)"")?\s*>"; // Regex search pattern for rich text translation.
+        private const string InputGlyphInterpretedForm = @"<sprite=""{0}"" name=""{1}"">"; // TMP sprite font format
+        private const string InputGlyphInvalidResultTag = @"<invalid_tag>"; // Debugging text when the <inputGlyph> tag is invalid.
+        
         private static InputGlyphSystemManager instance;
 
-        public static event Action OnDeviceChangedCallback;
-
-        public InputBindingPromptDefinition[] promptDefinitions;
-
-        public PlayerInput playerInput;
+        [SerializeField] private InputBindingPromptDefinition[] promptDefinitions; // definition assets imported in the current project.
+        [SerializeField] private PlayerInput playerInput; // PlayerInput component that detects control device changes
 
         public static InputGlyphSystemManager Get => instance;
-        
-        public InputBindingPromptDefinition CurrentPromptDefinition { get; set; }
+
+        private InputBindingPromptDefinition CurrentPromptDefinition { get; set; } // Prompt definition of current control scheme
+
+        public static event Action OnDeviceChangedCallback; // Callback triggered when the control device changed
 
         private void Awake()
         {
+            // try set this object as singleton
             if (instance != null && instance != this)
             {
                 Destroy(gameObject);
@@ -107,7 +50,12 @@ namespace InputGlyphSystem
 
         private void OnEnable()
         {
+            if (playerInput == null)
+                return;
+            
             playerInput.onControlsChanged += TryUpdateInputGlyph;
+            
+            TryUpdateInputGlyph(playerInput);
         }
 
         private void OnDisable()
@@ -115,18 +63,18 @@ namespace InputGlyphSystem
             playerInput.onControlsChanged -= TryUpdateInputGlyph;
         }
 
+        /// <summary>
+        /// Try update prompt definition with currently using device.
+        /// </summary>
+        /// <param name="playerInput">PlayerInput component detected device changes</param>
         private void TryUpdateInputGlyph(PlayerInput playerInput)
         {
-            Debug.Log(playerInput.currentControlScheme);
-            
             if (CurrentPromptDefinition != null &&
-                CurrentPromptDefinition.controlScheme.Equals(playerInput.currentControlScheme))
+                CurrentPromptDefinition.ControlScheme.Equals(playerInput.currentControlScheme))
                 return;
-            
-            Debug.Log(playerInput.currentControlScheme);
 
             var promptDefinition =
-                promptDefinitions.First(e => e.controlScheme.Equals(playerInput.currentControlScheme));
+                promptDefinitions.First(e => e.ControlScheme.Equals(playerInput.currentControlScheme));
             if (promptDefinition == null)
                 return;
 
@@ -136,6 +84,13 @@ namespace InputGlyphSystem
             OnDeviceChangedCallback?.Invoke();
         }
 
+        /// <summary>
+        /// Returns prompt references of given <paramref name="actionName"/>
+        /// </summary>
+        /// <param name="actionName">Name of input action</param>
+        /// <param name="results">Search result</param>
+        /// <param name="actionMapName">Name of action map where the <paramref name="actionName"/> defined in.</param>
+        /// <returns>TRUE if valid prompt references found from definition</returns>
         public bool TryGetInputActionGlyph(string actionName, out IEnumerable<InputBindingPromptTuple> results,
             string actionMapName = "")
         {
@@ -176,13 +131,12 @@ namespace InputGlyphSystem
             
             return results.Any();
         }
-        
-        private const string InputGlyphTagSearchPattern = @"<inputGlyph=""([^""]+)""(?:\s+actionMap=""([^""]+)"")?\s*>";
 
-        private const string InputGlyphInterpretedForm = @"<sprite=""{0}"" name=""{1}"">";
-
-        private const string InputGlyphInvalidResultTag = @"<invalid_tag>";
-
+        /// <summary>
+        /// Translate <paramref name="text"/> so that can be available for TMP rich text.
+        /// </summary>
+        /// <param name="text">String to translate.</param>
+        /// <returns>Translated string for Unity TMP</returns>
         public string TranslatePromptText(string text)
         {
             if (string.IsNullOrEmpty(text))
@@ -200,7 +154,7 @@ namespace InputGlyphSystem
                 foreach (var prompt in prompts)
                 {
                     tagBuilder.Append(string.Format(
-                        InputGlyphInterpretedForm, CurrentPromptDefinition.spriteFontAssetName, prompt.promptSprite.name));
+                        InputGlyphInterpretedForm, CurrentPromptDefinition.SpriteFontAssetName, prompt.promptSprite.name));
                 }
 
                 return tagBuilder.ToString();

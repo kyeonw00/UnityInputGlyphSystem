@@ -1,5 +1,4 @@
-﻿using System;
-using System.Linq;
+﻿using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,16 +17,13 @@ namespace InputGlyphSystem
         private void OnEnable()
         {
             InputGlyphSystemManager.OnDeviceChangedCallback += UpdateInputGlyph;
+            
+            UpdateInputGlyph();
         }
 
         private void OnDisable()
         {
             InputGlyphSystemManager.OnDeviceChangedCallback -= UpdateInputGlyph;
-        }
-
-        private void Start()
-        {
-            UpdateInputGlyph();
         }
 
         private void UpdateInputGlyph()
