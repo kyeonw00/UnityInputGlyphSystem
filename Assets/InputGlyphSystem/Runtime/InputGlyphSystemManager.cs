@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -9,29 +10,29 @@ namespace InputGlyphSystem
 {
     public static class InputGlyphSystem
     {
-        public static string GetCompositeParentName(this InputBinding binding, InputAction inputAction)
-        {
-            if (!binding.isPartOfComposite)
-                return string.Empty;
-
-            var bindings = inputAction.bindings;
-            for (var i = 0; i < bindings.Count; i++)
-            {
-                if (bindings[i].id != binding.id)
-                    continue;
-
-                for (var r = i - 1; r >= 0; r--)
-                {
-                    if (bindings[r].isComposite)
-                        return bindings[r].name;
-
-                    if (!bindings[r].isPartOfComposite)
-                        break;
-                }
-            }
-
-            return string.Empty;
-        }
+        // public static string GetCompositeParentName(this InputBinding binding, InputAction inputAction)
+        // {
+        //     if (!binding.isPartOfComposite)
+        //         return string.Empty;
+        //
+        //     var bindings = inputAction.bindings;
+        //     for (var i = 0; i < bindings.Count; i++)
+        //     {
+        //         if (bindings[i].id != binding.id)
+        //             continue;
+        //
+        //         for (var r = i - 1; r >= 0; r--)
+        //         {
+        //             if (bindings[r].isComposite)
+        //                 return bindings[r].name;
+        //
+        //             if (!bindings[r].isPartOfComposite)
+        //                 break;
+        //         }
+        //     }
+        //
+        //     return string.Empty;
+        // }
 
         public static string GetControlGroups(this InputBinding binding, InputAction inputAction)
         {
@@ -69,32 +70,6 @@ namespace InputGlyphSystem
                 return binding.path;
 
             return binding.name;
-        }
-    }
-
-    public static class TextUtility
-    {
-        private const string InputGlyphTagPattern = @"<inputGlyph=""""([^""""]+)""""(?:\s+composited=""""(true|false)"""")?\s*>";
-        
-        public static bool TryParseInputAction(in string str, out string result, out bool composited)
-        {
-            result = string.Empty;
-            composited = false;
-
-            if (string.IsNullOrEmpty(str))
-                return false;
-
-            var regexMatch = Regex.Match(str, InputGlyphTagPattern, RegexOptions.IgnoreCase);
-
-            if (!regexMatch.Success)
-                return false;
-
-            result = regexMatch.Groups[1].Value;
-
-            if (regexMatch.Groups[2].Success)
-                composited = regexMatch.Groups[2].Value.Equals("true", System.StringComparison.OrdinalIgnoreCase);
-
-            return true;
         }
     }
     
@@ -142,9 +117,13 @@ namespace InputGlyphSystem
 
         private void TryUpdateInputGlyph(PlayerInput playerInput)
         {
+            Debug.Log(playerInput.currentControlScheme);
+            
             if (CurrentPromptDefinition != null &&
                 CurrentPromptDefinition.controlScheme.Equals(playerInput.currentControlScheme))
                 return;
+            
+            Debug.Log(playerInput.currentControlScheme);
 
             var promptDefinition =
                 promptDefinitions.First(e => e.controlScheme.Equals(playerInput.currentControlScheme));
@@ -157,79 +136,75 @@ namespace InputGlyphSystem
             OnDeviceChangedCallback?.Invoke();
         }
 
-        public bool TryGetInputActionGlyph(string actionName, out IEnumerable<InputBindingPromptTuple> results)
+        public bool TryGetInputActionGlyph(string actionName, out IEnumerable<InputBindingPromptTuple> results,
+            string actionMapName = "")
         {
             results = null;
             
             if (CurrentPromptDefinition == null || string.IsNullOrEmpty(actionName))
                 return false;
 
-            var inputAction = playerInput.actions[actionName];
+            InputAction inputAction;
+            if (!string.IsNullOrEmpty(actionMapName))
+            {
+                var actionMap = playerInput.actions.FindActionMap(actionMapName);
+                inputAction = actionMap != null ? actionMap[actionName] : playerInput.actions[actionName];
+            }
+            else
+                inputAction = playerInput.actions[actionName];
+            
             if (inputAction == null)
                 return false;
-            
+
             var bindings = inputAction.bindings
                 .Select((binding, index) => (binding, index))
-                .Where(e => e.binding.groups.Equals(playerInput.currentControlScheme) && !e.binding.isComposite);
+                .Where(e => e.binding.GetControlGroups(inputAction).Equals(playerInput.currentControlScheme) && !e.binding.isPartOfComposite);
 
             results = bindings
                 .Select(e =>
                 {
-                    var displayText =
-                        inputAction.GetBindingDisplayString(e.index, out var layoutName, out var controlPath);
-
-                    return CurrentPromptDefinition.TryGetPrompt(controlPath, out var prompt)
-                        ? prompt
-                        : new InputBindingPromptTuple(controlPath, displayText);
-                });
-            
-            return true;
-        }
-
-        public bool TryGetInputActionGlyph(string actionName, bool preferComposited, out IEnumerable<InputBindingPromptTuple> results)
-        {
-            results = null;
-            
-            if (CurrentPromptDefinition == null || string.IsNullOrEmpty(actionName))
-                return false;
-
-            var inputAction = playerInput.actions[actionName];
-            if (inputAction == null)
-                return false;
-            
-            var bindings = inputAction.bindings
-                .Select((binding, index) => (binding, index))
-                .Where(e =>
-                {
-                    if (e.binding.groups.Equals(playerInput.currentControlScheme))
-                        return true;
-
-                    if (preferComposited)
-                        return e.binding.isComposite || !e.binding.isPartOfComposite;
-
-                    return !e.binding.isComposite;
-                });
-
-            results = bindings
-                .Select(e =>
-                {
-                    var controlPath = string.Empty;
-                    if (e.binding.isComposite && preferComposited)
+                    string controlPath;
+                    if (e.binding.isComposite)
                         controlPath = e.binding.GetBindingControlPath();
                     else
                         inputAction.GetBindingDisplayString(e.index, out _, out controlPath);
 
                     return CurrentPromptDefinition.TryGetPrompt(controlPath, out var prompt)
                         ? prompt
-                        : new InputBindingPromptTuple();
+                        : new InputBindingPromptTuple(e.binding);
                 });
             
-            return true;
+            return results.Any();
         }
+        
+        private const string InputGlyphTagSearchPattern = @"<inputGlyph=""([^""]+)""(?:\s+actionMap=""([^""]+)"")?\s*>";
 
-        public string TranslateInputGlyphTag(string str)
+        private const string InputGlyphInterpretedForm = @"<sprite=""{0}"" name=""{1}"">";
+
+        private const string InputGlyphInvalidResultTag = @"<invalid_tag>";
+
+        public string TranslatePromptText(string text)
         {
-            return str;
+            if (string.IsNullOrEmpty(text))
+                return string.Empty;
+
+            return Regex.Replace(text, InputGlyphTagSearchPattern, match =>
+            {
+                var actionName = match.Groups[1].Value;
+                var actionMapName = match.Groups[2].Success ? match.Groups[2].Value : string.Empty;
+
+                if (!TryGetInputActionGlyph(actionName, out var prompts, actionMapName))
+                    return InputGlyphInvalidResultTag;
+
+                var tagBuilder = new StringBuilder();
+                foreach (var prompt in prompts)
+                {
+                    tagBuilder.Append(string.Format(
+                        InputGlyphInterpretedForm, CurrentPromptDefinition.spriteFontAssetName, prompt.promptSprite.name));
+                }
+
+                return tagBuilder.ToString();
+            }, RegexOptions.IgnoreCase);
         }
     }
 }

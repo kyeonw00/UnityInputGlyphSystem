@@ -9,7 +9,7 @@ namespace InputGlyphSystem
     public class InputGlyphViewer : MonoBehaviour
     {
         public string inputActionName;
-        public bool preferComposited;
+        public string actionMapName;
 
         [Space]
         public Image keyBindingImage;
@@ -32,19 +32,24 @@ namespace InputGlyphSystem
 
         private void UpdateInputGlyph()
         {
-            if (string.IsNullOrEmpty(inputActionName))
+            if (string.IsNullOrEmpty(inputActionName) ||
+                !InputGlyphSystemManager.Get.TryGetInputActionGlyph(inputActionName, out var prompts, actionMapName))
+            {
+                SetVisibleState(false);
                 return;
-            
-            if (!InputGlyphSystemManager.Get.TryGetInputActionGlyph(
-                    inputActionName, preferComposited, out var prompts))
-               return;
+            }
+
+            SetVisibleState(true);
 
             var prompt = prompts.ElementAt(0);
-            if (prompt == null)
-                return;
-            
             keyBindingImage.sprite = prompt.promptSprite;
             keyDisplayText.text = prompt.displayName;
+        }
+
+        private void SetVisibleState(bool visible)
+        {
+            keyBindingImage.gameObject.SetActive(visible);
+            keyDisplayText.gameObject.SetActive(visible);
         }
     }
 }

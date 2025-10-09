@@ -13,6 +13,8 @@ namespace InputGlyphSystem
         
         public string controlScheme;
         
+        public string spriteFontAssetName;
+        
         public InputBindingPromptTuple[] prompts;
 
         private Dictionary<string, InputBindingPromptTuple> m_PromptsLookup = new();

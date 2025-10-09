@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   inputActionAsset: {fileID: -944628639613478452, guid: efaeb21f47b134f4c8e20cd585b870b5, type: 3}
   controlScheme: PSController
+  spriteFontAssetName: SpriteAtlas_PSController
   prompts:
   - displayName: LS
     bindingPath: <DualShockGamepad>/leftStick
