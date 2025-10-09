@@ -39,7 +39,7 @@ namespace InputGlyphSystem
 
             var prompt = prompts.ElementAt(0);
             keyBindingImage.sprite = prompt.promptSprite;
-            keyDisplayText.text = prompt.displayName;
+            keyDisplayText.text = inputActionName;
         }
 
         private void SetVisibleState(bool visible)

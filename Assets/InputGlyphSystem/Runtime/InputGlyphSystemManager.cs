@@ -27,6 +27,8 @@ namespace InputGlyphSystem
         public static InputGlyphSystemManager Get => instance;
 
         private InputBindingPromptDefinition CurrentPromptDefinition { get; set; } // Prompt definition of current control scheme
+        
+        public string CurrentControlScheme => CurrentPromptDefinition != null ? CurrentPromptDefinition.ControlScheme : "<No Detected Device>";
 
         public static event Action OnDeviceChangedCallback; // Callback triggered when the control device changed
 
@@ -118,11 +120,9 @@ namespace InputGlyphSystem
             results = bindings
                 .Select(e =>
                 {
-                    string controlPath;
-                    if (e.binding.isComposite)
-                        controlPath = e.binding.GetBindingControlPath();
-                    else
-                        inputAction.GetBindingDisplayString(e.index, out _, out controlPath);
+                    var controlPath = e.binding.isComposite
+                        ? e.binding.name
+                        : e.binding.path;
 
                     return CurrentPromptDefinition.TryGetPrompt(controlPath, out var prompt)
                         ? prompt
@@ -136,29 +136,39 @@ namespace InputGlyphSystem
         /// Translate <paramref name="text"/> so that can be available for TMP rich text.
         /// </summary>
         /// <param name="text">String to translate.</param>
-        /// <returns>Translated string for Unity TMP</returns>
-        public string TranslatePromptText(string text)
+        /// <param name="translatedStr">Translated string for Unity TMP</param>
+        /// <param name="printInvalidTag">Replace invalid tags with invalid message tag</param>
+        /// <returns>TRUE if all matching tags translated successfully</returns>
+        public bool TryTranslatePromptText(string text, out string translatedStr, bool printInvalidTag = true)
         {
+            translatedStr = text;
+            
             if (string.IsNullOrEmpty(text))
-                return string.Empty;
+                return false;
 
-            return Regex.Replace(text, InputGlyphTagSearchPattern, match =>
+            var failDetected = false;
+            translatedStr = Regex.Replace(text, InputGlyphTagSearchPattern, match =>
             {
                 var actionName = match.Groups[1].Value;
                 var actionMapName = match.Groups[2].Success ? match.Groups[2].Value : string.Empty;
 
                 if (!TryGetInputActionGlyph(actionName, out var prompts, actionMapName))
-                    return InputGlyphInvalidResultTag;
+                {
+                    failDetected = true;
+                    return printInvalidTag ? InputGlyphInvalidResultTag : string.Empty;
+                }
 
                 var tagBuilder = new StringBuilder();
                 foreach (var prompt in prompts)
                 {
-                    tagBuilder.Append(string.Format(
-                        InputGlyphInterpretedForm, CurrentPromptDefinition.SpriteFontAssetName, prompt.promptSprite.name));
+                    tagBuilder.Append(
+                        string.Format(InputGlyphInterpretedForm, CurrentPromptDefinition.SpriteFontAssetName, prompt.promptSprite.name));
                 }
 
                 return tagBuilder.ToString();
             }, RegexOptions.IgnoreCase);
+
+            return !failDetected;
         }
     }
 }

@@ -24,7 +24,9 @@ namespace InputGlyphSystem
 
         private void UpdateGlyphText()
         {
-            textComponent.text = InputGlyphSystemManager.Get.TranslatePromptText(glyphText);
+            textComponent.text = InputGlyphSystemManager.Get.TryTranslatePromptText(glyphText, out var translatedStr)
+                ? translatedStr
+                : string.Empty;
         }
     }
 }
