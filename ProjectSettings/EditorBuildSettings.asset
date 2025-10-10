@@ -4,5 +4,14 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/InputGlyphSystem/Samples/SampleScene_Init.unity
+    guid: e643e0edfadf78a40aa46f2e7f788826
+  - enabled: 1
+    path: Assets/InputGlyphSystem/Samples/SampleScene_1.unity
+    guid: 9fc0d4010bbf28b4594072e72b8655ab
+  - enabled: 1
+    path: Assets/InputGlyphSystem/Samples/SampleScene_2.unity
+    guid: 7d17af9586505334481c3202df1ddd0a
   m_configObjects: {}

@@ -1,51 +1,50 @@
 ﻿using System.Linq;
+using InputGlyphSystem;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace InputGlyphSystem
+
+public class InputGlyphViewer : MonoBehaviour
 {
-    public class InputGlyphViewer : MonoBehaviour
+    public string inputActionName;
+    public string actionMapName;
+
+    [Space]
+    public Image keyBindingImage;
+    public TextMeshProUGUI keyDisplayText;
+
+    private void OnEnable()
     {
-        public string inputActionName;
-        public string actionMapName;
-
-        [Space]
-        public Image keyBindingImage;
-        public TextMeshProUGUI keyDisplayText;
-
-        private void OnEnable()
-        {
-            InputGlyphSystemManager.OnDeviceChangedCallback += UpdateInputGlyph;
+        InputGlyphSystemManager.OnDeviceChangedCallback += UpdateInputGlyph;
             
-            UpdateInputGlyph();
-        }
+        UpdateInputGlyph();
+    }
 
-        private void OnDisable()
+    private void OnDisable()
+    {
+        InputGlyphSystemManager.OnDeviceChangedCallback -= UpdateInputGlyph;
+    }
+
+    private void UpdateInputGlyph()
+    {
+        if (string.IsNullOrEmpty(inputActionName) ||
+            !InputGlyphSystemManager.Get.TryGetInputActionGlyph(inputActionName, out var prompts, actionMapName))
         {
-            InputGlyphSystemManager.OnDeviceChangedCallback -= UpdateInputGlyph;
+            SetVisibleState(false);
+            return;
         }
 
-        private void UpdateInputGlyph()
-        {
-            if (string.IsNullOrEmpty(inputActionName) ||
-                !InputGlyphSystemManager.Get.TryGetInputActionGlyph(inputActionName, out var prompts, actionMapName))
-            {
-                SetVisibleState(false);
-                return;
-            }
+        SetVisibleState(true);
 
-            SetVisibleState(true);
+        var prompt = prompts.ElementAt(0);
+        keyBindingImage.sprite = prompt.promptSprite;
+        keyDisplayText.text = inputActionName;
+    }
 
-            var prompt = prompts.ElementAt(0);
-            keyBindingImage.sprite = prompt.promptSprite;
-            keyDisplayText.text = inputActionName;
-        }
-
-        private void SetVisibleState(bool visible)
-        {
-            keyBindingImage.gameObject.SetActive(visible);
-            keyDisplayText.gameObject.SetActive(visible);
-        }
+    private void SetVisibleState(bool visible)
+    {
+        keyBindingImage.gameObject.SetActive(visible);
+        keyDisplayText.gameObject.SetActive(visible);
     }
 }

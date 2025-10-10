@@ -1,28 +1,27 @@
-﻿using System;
+﻿using InputGlyphSystem;
 using TMPro;
 using UnityEngine;
 
-namespace InputGlyphSystem
+public class DeviceNameViewer : MonoBehaviour
 {
-    public class DeviceNameViewer : MonoBehaviour
+    public TextMeshProUGUI deviceNameText;
+
+    private void OnEnable()
     {
-        public TextMeshProUGUI deviceNameText;
-
-        private void OnEnable()
-        {
-            InputGlyphSystemManager.OnDeviceChangedCallback += UpdateDeviceName;
+        InputGlyphSystemManager.OnDeviceChangedCallback += UpdateDeviceName;
             
-            UpdateDeviceName();
-        }
+        UpdateDeviceName();
+    }
 
-        private void OnDisable()
-        {
-            InputGlyphSystemManager.OnDeviceChangedCallback -= UpdateDeviceName;
-        }
+    private void OnDisable()
+    {
+        InputGlyphSystemManager.OnDeviceChangedCallback -= UpdateDeviceName;
+    }
 
-        private void UpdateDeviceName()
-        {
-            deviceNameText.text = InputGlyphSystemManager.Get.CurrentControlScheme;
-        }
+    private void UpdateDeviceName()
+    {
+        Debug.Log($"[InputGlyphSystem] Device Changed to {InputGlyphSystemManager.Get.CurrentControlScheme}!");
+            
+        deviceNameText.text = InputGlyphSystemManager.Get.CurrentControlScheme;
     }
 }

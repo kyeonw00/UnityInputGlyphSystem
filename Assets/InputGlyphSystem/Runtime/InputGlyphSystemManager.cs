@@ -47,22 +47,10 @@ namespace InputGlyphSystem
             if (!TryGetComponent(out playerInput))
                 Debug.LogError("[InputGlyphSystemManager] InputGlyphSystemManager requires a player input component");
             
-            TryUpdateInputGlyph(playerInput);
-        }
-
-        private void OnEnable()
-        {
-            if (playerInput == null)
-                return;
-            
             playerInput.onControlsChanged += TryUpdateInputGlyph;
             
+            // do first update
             TryUpdateInputGlyph(playerInput);
-        }
-
-        private void OnDisable()
-        {
-            playerInput.onControlsChanged -= TryUpdateInputGlyph;
         }
 
         /// <summary>
