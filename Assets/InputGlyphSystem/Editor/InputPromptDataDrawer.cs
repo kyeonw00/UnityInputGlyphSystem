@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace InputGlyphSystem
 {
-    [CustomPropertyDrawer(typeof(InputBindingPromptTuple))]
-    public class InputBindingPromptTupleDrawer : PropertyDrawer
+    [CustomPropertyDrawer(typeof(InputPromptData))]
+    public class InputPromptDataDrawer : PropertyDrawer
     {
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {

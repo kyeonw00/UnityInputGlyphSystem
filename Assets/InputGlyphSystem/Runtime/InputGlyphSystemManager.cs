@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -15,20 +14,19 @@ namespace InputGlyphSystem
     [RequireComponent(typeof(PlayerInput))]
     public class InputGlyphSystemManager : MonoBehaviour
     {
-        private const string InputGlyphTagSearchPattern = @"<inputGlyph=""([^""]+)""(?:\s+actionMap=""([^""]+)"")?\s*>"; // Regex search pattern for rich text translation.
         private const string InputGlyphInterpretedForm = @"<sprite=""{0}"" name=""{1}"">"; // TMP sprite font format
-        private const string InputGlyphInvalidResultTag = @"<invalid_tag>"; // Debugging text when the <inputGlyph> tag is invalid.
+        private const string InputGlyphInvalidResultTag = "<invalid_tag>"; // Debugging text when the <inputGlyph> tag is invalid.
         
         private static InputGlyphSystemManager instance;
 
-        [SerializeField] private InputBindingPromptDefinition[] promptDefinitions; // definition assets imported in the current project.
+        [SerializeField] private InputPromptSchemeAsset[] promptDefinitions; // definition assets imported in the current project.
         [SerializeField] private PlayerInput playerInput; // PlayerInput component that detects control device changes
 
-        public static InputGlyphSystemManager Get => instance;
-
-        private InputBindingPromptDefinition CurrentPromptDefinition { get; set; } // Prompt definition of current control scheme
+        private InputPromptSchemeAsset CurrentPromptSchemeAsset { get; set; } // Prompt definition of current control scheme
         
-        public string CurrentControlScheme => CurrentPromptDefinition != null ? CurrentPromptDefinition.ControlScheme : "<No Detected Device>";
+        public static string CurrentControlScheme => (instance != null && instance.CurrentPromptSchemeAsset != null)
+            ? instance.CurrentPromptSchemeAsset.ControlScheme
+            : "<No Detected Device>";
 
         public static event Action OnDeviceChangedCallback; // Callback triggered when the control device changed
 
@@ -45,7 +43,13 @@ namespace InputGlyphSystem
             DontDestroyOnLoad(gameObject);
 
             if (!TryGetComponent(out playerInput))
-                Debug.LogError("[InputGlyphSystemManager] InputGlyphSystemManager requires a player input component");
+            {
+                Debug.LogError("[InputGlyphSystemManager] InputGlyphSystemManager requires a player input component", this);
+                
+                instance = null;
+                gameObject.SetActive(false);
+                return;
+            }
             
             playerInput.onControlsChanged += TryUpdateInputGlyph;
             
@@ -59,17 +63,20 @@ namespace InputGlyphSystem
         /// <param name="playerInput">PlayerInput component detected device changes</param>
         private void TryUpdateInputGlyph(PlayerInput playerInput)
         {
-            if (CurrentPromptDefinition != null &&
-                CurrentPromptDefinition.ControlScheme.Equals(playerInput.currentControlScheme))
+            if (CurrentPromptSchemeAsset != null &&
+                CurrentPromptSchemeAsset.ControlScheme.Equals(playerInput.currentControlScheme))
                 return;
 
             var promptDefinition =
-                promptDefinitions.First(e => e.ControlScheme.Equals(playerInput.currentControlScheme));
+                promptDefinitions.FirstOrDefault(e => e.ControlScheme.Equals(playerInput.currentControlScheme));
             if (promptDefinition == null)
+            {
+                Debug.LogWarning($"[InputGlyphSystem] No prompt definition found for {playerInput.currentControlScheme}.");
                 return;
+            }
 
-            CurrentPromptDefinition = promptDefinition;
-            CurrentPromptDefinition.Setup();
+            CurrentPromptSchemeAsset = promptDefinition;
+            CurrentPromptSchemeAsset.Setup();
             
             OnDeviceChangedCallback?.Invoke();
         }
@@ -81,44 +88,52 @@ namespace InputGlyphSystem
         /// <param name="results">Search result</param>
         /// <param name="actionMapName">Name of action map where the <paramref name="actionName"/> defined in.</param>
         /// <returns>TRUE if valid prompt references found from definition</returns>
-        public bool TryGetInputActionGlyph(string actionName, out IEnumerable<InputBindingPromptTuple> results,
+        public static bool TryGetInputActionGlyph(string actionName, out InputPromptData[] results,
             string actionMapName = "")
         {
             results = null;
             
-            if (CurrentPromptDefinition == null || string.IsNullOrEmpty(actionName))
+            if (instance.CurrentPromptSchemeAsset == null || string.IsNullOrEmpty(actionName))
+            {
+                Debug.LogWarning("[InputGlyphSystem] No prompt definition set currently.");
                 return false;
+            }
 
             InputAction inputAction;
             if (!string.IsNullOrEmpty(actionMapName))
             {
-                var actionMap = playerInput.actions.FindActionMap(actionMapName);
-                inputAction = actionMap != null ? actionMap[actionName] : playerInput.actions[actionName];
+                var actionMap = instance.playerInput.actions.FindActionMap(actionMapName);
+                inputAction = actionMap != null ? actionMap[actionName] : instance.playerInput.actions[actionName];
             }
             else
-                inputAction = playerInput.actions[actionName];
+                inputAction = instance.playerInput.actions[actionName];
             
             if (inputAction == null)
+            {
+                Debug.LogWarning($"[InputGlyphSystem] There was no input action of name {actionName}.");
                 return false;
+            }
 
             var bindings = inputAction.bindings
                 .Select((binding, index) => (binding, index))
-                .Where(e => e.binding.GetControlGroups(inputAction).Equals(playerInput.currentControlScheme) && !e.binding.isPartOfComposite);
+                .Where(e => e.binding.GetControlGroups(inputAction).Equals(instance.playerInput.currentControlScheme) && !e.binding.isPartOfComposite);
 
             results = bindings
                 .Select(e =>
                 {
-                    var controlPath = e.binding.isComposite
-                        ? e.binding.name
-                        : e.binding.path;
+                    var controlPath = e.binding.GetEffectiveBindingPath();
 
-                    return CurrentPromptDefinition.TryGetPrompt(controlPath, out var prompt)
+                    return instance.CurrentPromptSchemeAsset.TryGetPrompt(controlPath, out var prompt)
                         ? prompt
-                        : new InputBindingPromptTuple(e.binding);
-                });
+                        : new InputPromptData(e.binding);
+                })
+                .ToArray();
             
             return results.Any();
         }
+
+        private static readonly Regex InputGlyphTagRegex = new(
+            @"<inputGlyph=""([^""]+)""(?:\s+actionMap=""([^""]+)"")?\s*>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         /// <summary>
         /// Translate <paramref name="text"/> so that can be available for TMP rich text.
@@ -127,7 +142,7 @@ namespace InputGlyphSystem
         /// <param name="translatedStr">Translated string for Unity TMP</param>
         /// <param name="printInvalidTag">Replace invalid tags with invalid message tag</param>
         /// <returns>TRUE if all matching tags translated successfully</returns>
-        public bool TryTranslatePromptText(string text, out string translatedStr, bool printInvalidTag = true)
+        public static bool TryTranslatePromptText(string text, out string translatedStr, bool printInvalidTag = true)
         {
             translatedStr = text;
             
@@ -135,7 +150,7 @@ namespace InputGlyphSystem
                 return false;
 
             var failDetected = false;
-            translatedStr = Regex.Replace(text, InputGlyphTagSearchPattern, match =>
+            translatedStr = InputGlyphTagRegex.Replace(text, match =>
             {
                 var actionName = match.Groups[1].Value;
                 var actionMapName = match.Groups[2].Success ? match.Groups[2].Value : string.Empty;
@@ -150,11 +165,11 @@ namespace InputGlyphSystem
                 foreach (var prompt in prompts)
                 {
                     tagBuilder.Append(
-                        string.Format(InputGlyphInterpretedForm, CurrentPromptDefinition.SpriteFontAssetName, prompt.promptSprite.name));
+                        string.Format(InputGlyphInterpretedForm, instance.CurrentPromptSchemeAsset.SpriteFontAssetName, prompt.promptSprite.name));
                 }
 
                 return tagBuilder.ToString();
-            }, RegexOptions.IgnoreCase);
+            });
 
             return !failDetected;
         }

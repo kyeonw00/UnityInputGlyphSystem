@@ -9,7 +9,7 @@ namespace InputGlyphSystem
     /// Data class for referencing InputBinding's metadata
     /// </summary>
     [Serializable]
-    public class InputBindingPromptTuple
+    public class InputPromptData
     {
         public string displayName; // Prompt name for displaying
         public string bindingPath; // Key binding path
@@ -19,7 +19,7 @@ namespace InputGlyphSystem
         /// Sets properties with given <paramref name="binding"/>.
         /// </summary>
         /// <param name="binding">Source InputBinding</param>
-        public InputBindingPromptTuple(InputBinding binding)
+        public InputPromptData(InputBinding binding)
         {
             bindingPath = binding.isComposite ? binding.name : binding.path;
             displayName = binding.isComposite ? binding.action : binding.ToDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions);
@@ -28,9 +28,9 @@ namespace InputGlyphSystem
         /// <summary>
         /// Compares InputBindingPromptTuple instances by binding path value. Compares the equality only.
         /// </summary>
-        public class BindingPathComparer : IEqualityComparer<InputBindingPromptTuple>
+        public class BindingPathComparer : IEqualityComparer<InputPromptData>
         {
-            public bool Equals(InputBindingPromptTuple a, InputBindingPromptTuple b)
+            public bool Equals(InputPromptData a, InputPromptData b)
             {
                 if (a == null || b == null)
                     return a == b;
@@ -38,7 +38,7 @@ namespace InputGlyphSystem
                 return a.bindingPath == b.bindingPath;
             }
 
-            public int GetHashCode(InputBindingPromptTuple obj)
+            public int GetHashCode(InputPromptData obj)
             {
                 return obj.bindingPath.GetHashCode();
             }

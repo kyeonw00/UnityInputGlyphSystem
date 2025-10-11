@@ -29,7 +29,7 @@ public class InputGlyphViewer : MonoBehaviour
     private void UpdateInputGlyph()
     {
         if (string.IsNullOrEmpty(inputActionName) ||
-            !InputGlyphSystemManager.Get.TryGetInputActionGlyph(inputActionName, out var prompts, actionMapName))
+            !InputGlyphSystemManager.TryGetInputActionGlyph(inputActionName, out var prompts, actionMapName))
         {
             SetVisibleState(false);
             return;

@@ -21,7 +21,7 @@ public class InputGlyphText : MonoBehaviour
 
     private void UpdateGlyphText()
     {
-        textComponent.text = InputGlyphSystemManager.Get.TryTranslatePromptText(glyphText, out var translatedStr)
+        textComponent.text = InputGlyphSystemManager.TryTranslatePromptText(glyphText, out var translatedStr)
             ? translatedStr
             : string.Empty;
     }

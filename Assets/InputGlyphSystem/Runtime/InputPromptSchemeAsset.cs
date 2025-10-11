@@ -9,14 +9,14 @@ namespace InputGlyphSystem
     /// Contains prompt references that contains key's display name, control path, and key's sprite.
     /// </summary>
     [CreateAssetMenu]
-    public class InputBindingPromptDefinition : ScriptableObject
+    public class InputPromptSchemeAsset : ScriptableObject
     {
         [SerializeField] private InputActionAsset inputActionAsset;
         [SerializeField] private string controlScheme;
         [SerializeField] private string spriteFontAssetName;
-        [SerializeField] private InputBindingPromptTuple[] prompts;
+        [SerializeField] private InputPromptData[] prompts;
 
-        private readonly Dictionary<string, InputBindingPromptTuple> m_PromptsLookup = new(); // lookup table to search defined prompts by binding path.
+        private readonly Dictionary<string, InputPromptData> m_PromptsLookup = new(); // lookup table to search defined prompts by binding path.
 
         public string ControlScheme => controlScheme;
         
@@ -41,7 +41,7 @@ namespace InputGlyphSystem
         /// <param name="controlPath">Control path of key bound</param>
         /// <param name="prompt">Search result</param>
         /// <returns>True if matching prompt exists</returns>
-        public bool TryGetPrompt(string controlPath, out InputBindingPromptTuple prompt)
+        public bool TryGetPrompt(string controlPath, out InputPromptData prompt)
         {
             return m_PromptsLookup.TryGetValue(controlPath, out prompt);
         }
@@ -69,8 +69,8 @@ namespace InputGlyphSystem
 
             var bindings = inputActionAsset.bindings
                 .Where(e => e.GetControlGroups(inputActionAsset.FindAction(e.action)).Equals(controlScheme))
-                .Select(e => new InputBindingPromptTuple(e))
-                .Distinct(new InputBindingPromptTuple.BindingPathComparer())
+                .Select(e => new InputPromptData(e))
+                .Distinct(new InputPromptData.BindingPathComparer()) // remove duplicates: same binding path can be shared across multiple actions
                 .ToArray();
 
             prompts = bindings.ToArray();

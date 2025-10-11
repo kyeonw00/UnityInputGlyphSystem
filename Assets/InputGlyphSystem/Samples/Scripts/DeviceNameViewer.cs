@@ -20,8 +20,8 @@ public class DeviceNameViewer : MonoBehaviour
 
     private void UpdateDeviceName()
     {
-        Debug.Log($"[InputGlyphSystem] Device Changed to {InputGlyphSystemManager.Get.CurrentControlScheme}!");
+        Debug.Log($"[InputGlyphSystem] Device Changed to {InputGlyphSystemManager.CurrentControlScheme}!");
             
-        deviceNameText.text = InputGlyphSystemManager.Get.CurrentControlScheme;
+        deviceNameText.text = InputGlyphSystemManager.CurrentControlScheme;
     }
 }

@@ -78,9 +78,9 @@ namespace InputGlyphSystem
         /// Binding path of <paramref name="binding"/>.
         /// If <paramref name="binding"/> is composite input binding, returns its name as a binding path.
         /// </returns>
-        public static string GetBindingControlPath(this InputBinding binding)
+        public static string GetEffectiveBindingPath(this InputBinding binding)
         {
-            return !binding.isComposite ? binding.path : binding.name;
+            return binding.isComposite ? binding.name : binding.path;
         }
     }
 }
